@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+
+import sys #for exit()
+
+#DFA Project 1
+
+#Step 1: Project Information
+def main_734():
+        print("Project 1 for CS 341")
+        print("Section Number: 004")
+        print("Semester: Spring 2025")
+        print("Written by: Maryam Mughal, mm2734")
+        print("Instructor: Arashdeep kaur, ak3257@njit.edu\n")
+
+#Defining Valid Input Characters:
+valid_char_734 = set("abcdefghijklmnopqrstuvwxyz.@")
+
+#Step 2: users input 
+def user_input734():
+        n = int(input("Enter a integer n >= 0: ")) #asking the user for a num
+        print("You entered:", n) #displaying there input
+        
+        #if the user enter 0
+        if n == 0:
+                print("Exiting Program...")
+                sys.exit()
+        
+        return n  #return n so it can be used in the next step
+
+#Step 3:
+def proccessing_strings734(n):
+        for i in range(1, n + 1):
+                email = input(f"Enter string {i} of {n}: ").strip() #read and remove spaces
+
+                if not set(email).issubset(valid_char_734): #If input has invalid chars
+                        print("Entered string contains invalid input bits.")
+                        continue  #Skips processing this string
+
+                print(f"You entered: {email}")  #Print the valid email
+                dfa_process734(email) #calling the dfa function
+
+def dfa_process734(email):
+        state = "q0"  #initial DFA state
+        transitions = []  #storing transition history
+        
+        for char in email:
+                prev_state = state  #track previous state
+
+                # q0 -> intial state - take in only a-z
+                if state == "q0":  # Start state
+                        if char in valid_char_734 - {"@", "."}:  #all char - @ and .
+                                state = "q1"
+                        else:
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not valid at start.")
+                                return
+        
+                # q1 -> 2nd state - takes a-z . @
+                elif state == "q1":
+                        if char in valid_char_734 - {"@", "."}:  # a-z → Stay in q1
+                                state = "q1"
+                        elif char == "@":  #@ -> Move to q2 (Start of domain)
+                                state = "q2"
+                        elif char == ".":  #. -> move to q1
+                                state = "q0"
+                        else:  #any other invalid character
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not allowed in username.")
+                                return
+
+                # q2 -> 3rd state - takes only a-z
+                elif state == "q2":
+                        if char in valid_char_734 - {"@", "."}:  #all char - @ . -> q3
+                                state = "q3"
+                        else:  #any other invalid character
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not allowed in username.")
+                                return
+        
+                # q3 -> 4th state - takes in . a-z
+                elif state == "q3":
+                        if char in valid_char_734 - {"@", "."}:  #all char - @ . -> q3
+                                state = "q3"
+                        elif char == ".":  #. -> move to q4
+                                state = "q4"
+                        else:  #any other invalid character
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not allowed in username.")
+                                return
+
+                # q4 -> 5th state - takes in g and all char - g goes to q3
+                elif state == "q4":
+                        if char in valid_char_734 and char != "g": #all char but not g
+                                state = "q3"
+                        elif char == "g":
+                                state = "q5"
+                        else:  #any other invalid character
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not allowed in username.")
+                                return
+
+                # q5 -> 6th state - takes in o r . and all char - o r 
+                elif state == "q5":
+                        if char in valid_char_734 and char != "o" and char != "r": #all char not or
+                                state = "q3"
+                        elif char == "o":
+                                state = "q6"
+                        elif char == "r":
+                                state = "q8"
+                        elif char == ".":
+                                state = "q4"
+                        else:  #any other invalid character
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not allowed in username.")
+                                return
+                
+                # q6 -> 7th state - takes in v . and all char - v
+                elif state == "q6":
+                        if char in valid_char_734 and char != "v": #all char not v
+                                state = "q3"
+                        elif char == "v":
+                                state = "q7"
+                        elif char == ".":
+                                state = "q4"
+                        else:  #any other invalid character
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not allowed in username.")
+                                return
+
+                # q7 -> 8th state - takes in . and all char 
+                elif state == "q7":
+                        if char in valid_char_734 - {"@", "."}:  #all char - @ . -> q3
+                                state = "q3"
+                        elif char == ".":
+                                state = "q4"
+                        else:  #any other invalid character
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not allowed in username.")
+                                return
+
+                # q8 -> 9th state - takes in . and all char 
+                elif state == "q8":
+                        if char in valid_char_734 - {"@", "."}:  #all char - @ . -> q3
+                                state = "q3"
+                        elif char == ".":
+                                state = "q4"
+                        else:  #any other invalid character
+                                print(f"String w= \"{email}\" is not acceptable because '{char}' is not allowed in username.")
+                                return
+                
+                # store transition
+                transitions.append(f"Present State: {prev_state}, Current input: {char}, Next State: {state}")
+
+        #printing the DFA transitions
+        for step in transitions:
+                print(step)
+
+        #Final acceptance check
+        if state in {"q7", "q8"}:
+                print(f"Accepted: '{email}' is a valid email.")
+        else:
+                print(f"Rejected: '{email}' did not end correctly.")
+
+
+
+
+#Calling functions 
+main_734()
+n = user_input734()
+proccessing_strings734(n)
